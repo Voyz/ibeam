@@ -198,9 +198,8 @@ class HttpHandler():
                     status.running = True
 
                 elif 'Connection refused' in reason:
-                    _LOGGER.info(
-                        f'Gateway running but not serving yet. Consider increasing IBEAM_GATEWAY_STARTUP timeout. Error: {reason}')
-                    status.running = True
+                    """ This occurs once the Gateway is started but hasn't been able to serve yet. We expect it in the nominal startup sequence so we ignore it."""
+                    pass
 
                 elif 'An existing connection was forcibly closed by the remote host' in reason:
                     _LOGGER.error(
