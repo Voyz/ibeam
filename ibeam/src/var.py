@@ -23,6 +23,17 @@ GATEWAY_DIR = os.environ.get('IBEAM_GATEWAY_DIR', UNDEFINED)
 CHROME_DRIVER_PATH = os.environ.get('IBEAM_CHROME_DRIVER_PATH', UNDEFINED)
 """Path to the Chrome Driver executable file."""
 
+CHROME_BINARY_PATH = os.environ.get('IBEAM_CHROME_BINARY_PATH', UNDEFINED)
+"""Optional path to the browser binary (e.g. ``/usr/bin/chromium``). Useful when
+Google Chrome is not available on the host and a compatible Chromium build is used
+instead (for example on aarch64 Linux). When unset, Selenium's default Chrome
+lookup is used."""
+
+DISABLE_DEV_SHM_USAGE = to_bool(os.environ.get('IBEAM_DISABLE_DEV_SHM_USAGE', False))
+"""Whether to pass ``--disable-dev-shm-usage`` to Chrome. Opt-in workaround for
+environments where ``/dev/shm`` is too small (commonly Docker, Kubernetes, CI),
+which would otherwise cause Chrome to crash."""
+
 GATEWAY_STARTUP = int(os.environ.get('IBEAM_GATEWAY_STARTUP', 20))
 """How many seconds to wait for the Gateway to respond after its startup."""
 
@@ -105,7 +116,7 @@ USER_NAME_EL = os.environ.get('IBEAM_USER_NAME_EL', None)
 PASSWORD_EL = os.environ.get('IBEAM_PASSWORD_EL', 'NAME@@password')
 """HTML element name attribute containing the password input field."""
 
-SUBMIT_EL = os.environ.get('IBEAM_SUBMIT_EL', 'CSS_SELECTOR@@.btn.btn-lg.btn-primary')
+SUBMIT_EL = os.environ.get('IBEAM_SUBMIT_EL', 'CSS_SELECTOR@@.btn.btn-lg.xyz-button-login')
 """HTML element name attribute containing the submit button."""
 
 ERROR_EL = os.environ.get('IBEAM_ERROR_EL', None)
@@ -131,6 +142,9 @@ ERROR_SCREENSHOTS = to_bool(os.environ.get('IBEAM_ERROR_SCREENSHOTS', False))
 
 MAX_FAILED_AUTH = int(os.environ.get('IBEAM_MAX_FAILED_AUTH', 5))
 """Maximum number of failed authentication attempts."""
+
+COUNT_TIMEOUT_AS_FAILED = to_bool(os.environ.get('IBEAM_COUNT_TIMEOUT_AS_FAILED', False))
+"""Whether to count login timeouts toward the maximum number of failed authentication attempts."""
 
 MIN_PRESUBMIT_BUFFER = int(os.environ.get('IBEAM_MIN_PRESUBMIT_BUFFER', 5))
 """Minimum number of seconds to wait before hitting the submit button"""
@@ -158,13 +172,13 @@ UI_SCALING = float(os.environ.get('IBEAM_UI_SCALING', 1))
 
 ########### TWO-FACTOR AUTHENTICATION ###########
 
-TWO_FA_EL_ID = os.environ.get('IBEAM_TWO_FA_EL_ID', 'ID@@twofactbase')
+TWO_FA_EL_ID = os.environ.get('IBEAM_TWO_FA_EL_ID', 'CSS_SELECTOR@@input[placeholder="Mobile Authenticator App Code"]')
 """HTML element check for if Gateway will require 2FA code authentication."""
 
-TWO_FA_NOTIFICATION_EL = os.environ.get('IBEAM_TWO_FA_NOTIFICATION_EL', 'CLASS_NAME@@login-step-notification')
+TWO_FA_NOTIFICATION_EL = os.environ.get('IBEAM_TWO_FA_NOTIFICATION_EL', 'CLASS_NAME@@xyzblock-notification')
 """HTML element check for if Gateway will require 2FA notification authentication."""
 
-TWO_FA_INPUT_EL_ID = os.environ.get('IBEAM_TWO_FA_INPUT_EL_ID', 'ID@@xyz-field-bronze-response')
+TWO_FA_INPUT_EL_ID = os.environ.get('IBEAM_TWO_FA_INPUT_EL_ID', 'CSS_SELECTOR@@input[placeholder="Mobile Authenticator App Code"]')
 """HTML element to input 2FA code into"""
 
 TWO_FA_HANDLER = os.environ.get('IBEAM_TWO_FA_HANDLER', None)

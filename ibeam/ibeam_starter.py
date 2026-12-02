@@ -109,6 +109,7 @@ if __name__ == '__main__':
         max_failed_auth=cnf.MAX_FAILED_AUTH,
         outputs_dir=cnf.OUTPUTS_DIR,
         use_paper_account=cnf.USE_PAPER_ACCOUNT,
+        count_timeout_as_failed=cnf.COUNT_TIMEOUT_AS_FAILED,
     )
 
     process_handler = ProcessHandler(
@@ -159,7 +160,7 @@ if __name__ == '__main__':
         while True:
             pass
     elif args.authenticate:
-        success, _ = strategy_handler.try_authenticating()
+        success, _shutdown, _status = strategy_handler.try_authenticating()
         _LOGGER.info(f'Gateway {"" if success else "not "}authenticated.')
     elif args.check:
         status = http_handler.get_status()
@@ -184,6 +185,7 @@ if __name__ == '__main__':
 
             if shutdown:
                 _LOGGER.warning('Shutting IBeam down due to critical error.')
+                client.shutdown()
             else:
                 client.maintain()
         else:

@@ -66,6 +66,8 @@ docker pull voyz/ibeam
 
 #### Standalone:
 
+Python 3.11 or newer is required.
+
 ```posh
 pip install ibeam
 ```
@@ -95,6 +97,7 @@ services:
     network_mode: bridge # Required due to clientportal.gw IP whitelist
     restart: 'no' # Prevents IBEAM_MAX_FAILED_AUTH from being exceeded
 ```
+
 
 Create an `env.list` file in the same directory with the following contents:
 
