@@ -20,6 +20,7 @@ from ibeam.src.login.targets import Targets, targets_from_versions, is_present, 
 from ibeam.src.two_fa_handlers.notification_resend_handler import NotificationResendTwoFaHandler
 from ibeam.src.two_fa_handlers.two_fa_handler import TwoFaHandler
 from ibeam.src.utils.py_utils import exception_to_string
+from ibeam.src.utils.network_utils import resolve_host
 from ibeam.src.utils.selenium_utils import any_of
 
 _LOGGER = logging.getLogger('ibeam.' + Path(__file__).stem)
@@ -123,6 +124,8 @@ class LoginHandler():
                  outputs_dir: str,
                  use_paper_account: bool = False,
                  count_timeout_as_failed: bool = True,
+                 preflight_hostname: Optional[str] = None,
+                 preflight_timeout: float = 5,
                  ):
 
         self.secrets_handler = secrets_handler
@@ -142,9 +145,31 @@ class LoginHandler():
         self.outputs_dir = outputs_dir
         self.use_paper_account = use_paper_account
         self.count_timeout_as_failed = count_timeout_as_failed
+        self.preflight_hostname = preflight_hostname
+        self.preflight_timeout = preflight_timeout
 
         self.failed_attempts = 0
         self.presubmit_buffer = self.min_presubmit_buffer
+
+    def preflight_network(self) -> bool:
+        """Check that the hostname the Gateway has to reach is resolvable.
+
+        An unresolvable host is a network fault, not a failed login: no credentials are
+        submitted, so the failed authentication counter is left untouched and an
+        unrelated DNS outage cannot eat into IBEAM_MAX_FAILED_AUTH.
+
+        :return: Whether a login attempt should be made
+        :rtype: bool
+        """
+        if not self.preflight_hostname:
+            return True
+
+        fault = resolve_host(self.preflight_hostname, timeout=self.preflight_timeout)
+        if fault is None:
+            return True
+
+        _LOGGER.error(f'Network fault: {fault} - not attempting login. No login attempt is made, so the failed authentication counter stays at {self.failed_attempts}/{self.max_failed_auth}. The next maintenance cycle will retry.')
+        return False
 
     def step_login(self,
                    targets: Targets,
@@ -472,6 +497,9 @@ class LoginHandler():
         driver = None
         website_version = -1
         targets = self.targets
+
+        if not self.preflight_network():
+            return False, False
 
         try:
             _LOGGER.info(f'Loading auth webpage at {self.base_url + self.route_auth}')
