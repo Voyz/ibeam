@@ -146,6 +146,18 @@ MAX_FAILED_AUTH = int(os.environ.get('IBEAM_MAX_FAILED_AUTH', 5))
 COUNT_TIMEOUT_AS_FAILED = to_bool(os.environ.get('IBEAM_COUNT_TIMEOUT_AS_FAILED', False))
 """Whether to count login timeouts toward the maximum number of failed authentication attempts."""
 
+AUTH_PREFLIGHT_HOSTNAME = os.environ.get('IBEAM_AUTH_PREFLIGHT_HOSTNAME', 'api.ibkr.com')
+"""Hostname resolved before a login is attempted. A hostname that does not resolve is reported as a
+network fault and the login is skipped without incrementing the failed authentication counter, so an
+unrelated DNS outage cannot spend the account's IBEAM_MAX_FAILED_AUTH budget. Set to an empty string
+to disable the check."""
+
+AUTH_PREFLIGHT_TIMEOUT = float(
+    os.environ.get('IBEAM_AUTH_PREFLIGHT_TIMEOUT', 5)
+)
+"""How many seconds to wait for the preflight hostname to resolve."""
+
+
 MIN_PRESUBMIT_BUFFER = int(os.environ.get('IBEAM_MIN_PRESUBMIT_BUFFER', 5))
 """Minimum number of seconds to wait before hitting the submit button"""
 
